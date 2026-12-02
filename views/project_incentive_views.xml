@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_incentive_list" model="ir.ui.view">
+        <field name="name">project.incentive.list</field>
+        <field name="model">project.incentive</field>
+        <field name="arch" type="xml">
+            <list string="Project Incentives">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="project_manager_id"/>
+                <field name="date"/>
+                <field name="net_profit"/>
+                <field name="incentive_pool"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_project_incentive_form" model="ir.ui.view">
+        <field name="name">project.incentive.form</field>
+        <field name="model">project.incentive</field>
+        <field name="arch" type="xml">
+            <form string="Project Incentive Distribution">
+                <header>
+                    <button name="action_submit_operations" type="object" string="Submit Completion Report"
+                            class="oe_highlight" invisible="not can_submit_operations"/>
+                    <button name="action_refresh_financials" type="object" string="Refresh Analytic Balances"
+                            invisible="state != 'operations_submitted' or not can_submit_finance"/>
+                    <button name="action_submit_finance" type="object" string="Submit Actual Costs"
+                            class="oe_highlight" invisible="not can_submit_finance"/>
+                    <button name="action_approve_overhead" type="object" string="Approve Overhead (GM)"
+                            class="oe_highlight" invisible="not can_approve_overhead"/>
+                    <button name="action_refresh_timesheet_hours" type="object" string="Load Approved Timesheet Hours"
+                            invisible="state != 'overhead_approved'"/>
+                    <button name="action_submit_distribution" type="object" string="Submit Distribution"
+                            class="oe_highlight" invisible="not can_submit_distribution"/>
+                    <button name="action_final_approve" type="object" string="Final Approval (GM)"
+                            class="oe_highlight" invisible="not can_final_approve"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,operations_submitted,finance_submitted,overhead_approved,distribution_submitted,approved"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="can_submit_operations" invisible="1"/>
+                    <field name="can_submit_finance" invisible="1"/>
+                    <field name="can_approve_overhead" invisible="1"/>
+                    <field name="can_submit_distribution" invisible="1"/>
+                    <field name="can_final_approve" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="A. Project Information">
+                            <field name="project_id" readonly="state != 'draft'"/>
+                            <field name="project_code"/>
+                            <field name="project_manager_id"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="completion_date" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="D. Approval">
+                            <field name="operations_user_id"/>
+                            <field name="operations_date"/>
+                            <field name="finance_user_id"/>
+                            <field name="finance_date"/>
+                            <field name="overhead_user_id"/>
+                            <field name="overhead_date"/>
+                            <field name="distribution_user_id"/>
+                            <field name="distribution_date"/>
+                            <field name="final_approver_id"/>
+                            <field name="final_approval_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Completion Report">
+                            <field name="completion_report" placeholder="Operations project completion report..."
+                                   readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Financial Calculation">
+                            <div class="text-muted">Revenue and costs are read from posted journal items allocated to the project analytic account, using income and expense account types. Finance can refresh the balances before submitting.</div>
+                            <group>
+                                <group string="B. Project Financial Calculation">
+                                    <field name="revenue" readonly="state not in ['operations_submitted']"/>
+                                    <field name="actual_cost" readonly="state not in ['operations_submitted']"/>
+                                    <field name="gross_profit"/>
+                                    <field name="overhead_cost" readonly="state != 'finance_submitted'"/>
+                                    <field name="net_profit"/>
+                                    <field name="incentive_percent" readonly="state != 'finance_submitted'"/>
+                                    <field name="incentive_pool"/>
+                                </group>
+                                <group string="Calculation">
+                                    <div class="text-muted">Gross Profit = Revenue − Actual Project Cost</div>
+                                    <div class="text-muted">Net Profit = Gross Profit − GM Approved Overhead</div>
+                                    <div class="text-muted">Incentive Pool = Net Profit × Incentive Percentage</div>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Incentive Distribution">
+                            <div class="text-muted">Load approved project timesheet hours, then set the agreed allocation. The percentages must total 100% before submission.</div>
+                            <field name="line_ids" readonly="state in ['distribution_submitted', 'approved']">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="employee_id"/>
+                                    <field name="role"/>
+                                    <field name="timesheet_hours" sum="Total Hours"/>
+                                    <field name="allocation_percent" sum="Total Allocation (%)"/>
+                                    <field name="incentive_amount" sum="Total Incentive"/>
+                                </list>
+                            </field>
+                            <field name="remarks" placeholder="Justification for the proposed distribution..."
+                                   readonly="state in ['distribution_submitted', 'approved']"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_project_incentive" model="ir.actions.act_window">
+        <field name="name">Project Incentive</field>
+        <field name="res_model">project.incentive</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_project_incentive" name="Project Incentive"
+              parent="project.menu_main_pm" action="action_project_incentive"
+              sequence="65" groups="project.group_project_user"/>
+
+    <record id="res_config_settings_view_form_project_incentive" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.project.incentive</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="project.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='project']" position="inside">
+                <block title="Project Incentive Approvals" name="project_incentive_approvals">
+                    <setting id="project_incentive_operations" string="Operations Approvers"
+                             help="Users allowed to submit the project completion report.">
+                        <field name="incentive_operations_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
+                    <setting id="project_incentive_finance" string="Finance Users"
+                             help="Users allowed to record and submit actual project costs. Accounting users are also allowed.">
+                        <field name="incentive_finance_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
+                    <setting id="project_incentive_department_head" string="Department / Service Heads"
+                             help="Users allowed to prepare and submit the employee incentive distribution; project managers are also allowed.">
+                        <field name="incentive_department_head_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
+                    <setting id="project_incentive_gm" string="General Managers"
+                             help="Uses the General Manager users configured under Payment Certificate Approvals.">
+                        <field name="incentive_gm_user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

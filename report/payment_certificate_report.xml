@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_payment_certificate" model="ir.actions.report">
+        <field name="name">Payment Certificate</field>
+        <field name="model">project.payment.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">project_boq_bom.report_payment_certificate</field>
+        <field name="binding_model_id" ref="model_project_payment_certificate"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_payment_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 style="text-align:center">PAYMENT CERTIFICATE</h2>
+                        <table class="table table-sm table-borderless">
+                            <tr><td><strong>Date:</strong> <span t-field="o.date"/></td><td><strong>Ref No.:</strong> <span t-field="o.reference"/></td></tr>
+                            <tr><td colspan="2"><strong>To:</strong> <span t-field="o.recipient"/></td></tr>
+                            <tr><td colspan="2"><span t-field="o.recipient_address"/></td></tr>
+                            <tr><td colspan="2"><strong>Contract Name:</strong> <span t-field="o.contract_name"/></td></tr>
+                            <tr><td><strong>Contract No.:</strong> <span t-field="o.contract_no"/></td><td><strong>Contract Code:</strong> <span t-field="o.contract_code"/></td></tr>
+                            <tr><td colspan="2"><strong>Contract Amount (incl. VAT):</strong> <span t-field="o.contract_amount"/></td></tr>
+                            <tr><td colspan="2"><strong>Contract Sum:</strong> <span t-field="o.contract_base_amount"/></td></tr>
+                            <tr><td colspan="2"><strong>Subject:</strong> <span t-field="o.subject"/></td></tr>
+                        </table>
+                        <table t-if="o.certificate_type == 'advance'" class="table table-sm table-bordered">
+                            <thead><tr><th>Item No.</th><th>Description</th><th>Unit</th><th class="text-end">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Total Amount</th></tr></thead>
+                            <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.item_no"/></td><td><span t-field="line.description"/></td><td><span t-field="line.uom"/></td><td class="text-end"><span t-field="line.quantity"/></td><td class="text-end"><span t-field="line.unit_price"/></td><td class="text-end"><span t-field="line.amount"/></td></tr></tbody>
+                        </table>
+                        <table t-if="o.certificate_type == 'interim'" class="table table-sm table-bordered">
+                            <thead><tr><th>BOQ Item</th><th>Description</th><th>Unit</th><th class="text-end">Previous Qty</th><th class="text-end">Cumulative Qty</th><th class="text-end">Current Qty</th><th class="text-end">Rate</th><th class="text-end">Current Amount</th></tr></thead>
+                            <tbody><tr t-foreach="o.execution_line_ids" t-as="line"><td><span t-field="line.item_no"/></td><td><span t-field="line.description"/></td><td><span t-field="line.uom"/></td><td class="text-end"><span t-field="line.previous_executed_quantity"/></td><td class="text-end"><span t-field="line.executed_quantity"/></td><td class="text-end"><span t-field="line.current_quantity"/></td><td class="text-end"><span t-field="line.unit_rate"/></td><td class="text-end"><span t-field="line.current_amount"/></td></tr></tbody>
+                        </table>
+                        <table t-if="o.certificate_type == 'interim'" class="table table-sm" style="width:55%; margin-left:auto">
+                            <tr><td>Executed Amount to Date</td><td class="text-end"><span t-field="o.executed_to_date"/></td></tr>
+                            <tr><td>Executed This Certificate</td><td class="text-end"><span t-field="o.current_executed_amount"/></td></tr>
+                            <tr><td>Previously Certified Execution</td><td class="text-end"><span t-field="o.previous_executed_amount"/></td></tr>
+                            <tr><td>Rebate</td><td class="text-end"><span t-field="o.rebate_amount"/></td></tr>
+                            <tr><td>Retention Deduction This Certificate</td><td class="text-end"><span t-field="o.retention_this_certificate"/></td></tr>
+                            <tr><td>Retention Previously Deducted</td><td class="text-end"><span t-field="o.retention_previous_amount"/></td></tr>
+                            <tr><td>Cumulative Retention</td><td class="text-end"><span t-field="o.retention_amount"/></td></tr>
+                            <tr><td>Advance Repayment</td><td class="text-end"><span t-field="o.advance_repayment_amount"/></td></tr>
+                            <tr><td>Advance Repayment This Certificate</td><td class="text-end"><span t-field="o.advance_repayment_this_certificate"/></td></tr>
+                            <tr><td>7.5% VAT Voucher (current)</td><td class="text-end"><span t-field="o.vat_7_5_amount"/></td></tr>
+                            <tr><td>Penalty (current)</td><td class="text-end"><span t-field="o.penalty_amount"/></td></tr>
+                            <tr><td>Other Deduction (current)</td><td class="text-end"><span t-field="o.other_deduction"/></td></tr>
+                            <tr><td>Previous Net Payments</td><td class="text-end"><span t-field="o.previous_payment_amount"/></td></tr>
+                            <tr><td>Net Payable (excl. VAT)</td><td class="text-end"><span t-field="o.net_payable_excl_vat"/></td></tr>
+                            <tr><td>VAT Due This Certificate</td><td class="text-end"><span t-field="o.vat_payable_this_payment"/></td></tr>
+                            <tr><td>VAT Collected on Advance</td><td class="text-end"><span t-field="o.vat_collected_advance"/></td></tr>
+                            <tr><td>VAT Collected on Previous Certificates</td><td class="text-end"><span t-field="o.vat_collected_previous_certificates"/></td></tr>
+                            <tr><td>Total VAT Already Collected</td><td class="text-end"><span t-field="o.vat_deduction_amount"/></td></tr>
+                            <tr><td>WHT (<span t-field="o.wht_percent"/>%)</td><td class="text-end"><span t-field="o.wht_amount"/></td></tr>
+                            <tr><td><strong>Net Cash Payable</strong></td><td class="text-end"><strong><span t-field="o.net_cash_payable"/></strong></td></tr>
+                        </table>
+                        <table t-if="o.certificate_type == 'advance'" class="table table-sm" style="width:50%; margin-left:auto"><tr><td><strong>Total</strong></td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr><tr><td>VAT (<span t-esc="o.vat_percent"/>%)</td><td class="text-end"><span t-field="o.vat_amount"/></td></tr><tr><td><strong>Grand Total</strong></td><td class="text-end"><strong><span t-field="o.amount_total"/></strong></td></tr></table>
+                        <p><strong>Amount in Words:</strong> <span t-field="o.amount_in_words"/></p>
+                        <div class="row mt-4"><div class="col-6"><strong>Special Remarks</strong><p t-field="o.remarks"/><p><strong>Payable To:</strong> <span t-field="o.payable_to"/></p><p><strong>Account No.:</strong> <span t-field="o.account_no"/></p><p><strong>Branch:</strong> <span t-field="o.branch"/></p><p><strong>City:</strong> <span t-field="o.city"/></p></div><div class="col-6"><p><strong>Prepared by:</strong> <span t-field="o.prepared_by"/></p><p>Name: ____________________ &#160; Signature: ______________</p><br/><p><strong>Certified by:</strong> <span t-field="o.checked_by"/></p><p>Name: ____________________ &#160; Signature: ______________</p><br/><p><strong>Approved by:</strong> <span t-field="o.approved_by"/></p><p>Name: ____________________ &#160; Signature: ______________</p></div></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

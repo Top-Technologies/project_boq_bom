@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_payment_certificate_list" model="ir.ui.view">
+        <field name="name">project.payment.certificate.list</field>
+        <field name="model">project.payment.certificate</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="date"/><field name="project_id"/><field name="reference"/><field name="amount_total"/><field name="state" widget="badge"/></list></field>
+    </record>
+    <record id="view_project_payment_certificate_form" model="ir.ui.view">
+        <field name="name">project.payment.certificate.form</field>
+        <field name="model">project.payment.certificate</field>
+        <field name="arch" type="xml">
+            <form string="Payment Certificate">
+                <header>
+                    <button name="action_prepare" type="object" string="Prepare" class="oe_highlight" invisible="not can_prepare"/>
+                    <button name="action_check" type="object" string="Certify" class="oe_highlight" invisible="not can_check"/>
+                    <button name="action_approve" type="object" string="Approve" class="oe_highlight" invisible="not can_approve"/>
+                    <button name="action_export_excel" type="object" string="Download Advance Request Excel" invisible="certificate_type != 'advance'"/>
+                    <button name="action_export_ipc_excel" type="object" string="Download IPC Excel" invisible="certificate_type != 'interim'"/>
+                    <button name="action_print_certificate" type="object" string="Print PDF"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,prepared,checked,approved"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="certificate_type"/><field name="project_id"/><field name="company_id"/><field name="date"/><field name="reference"/><field name="subject"/></group>
+                        <group><field name="recipient"/><field name="recipient_address"/><field name="contract_name"/><field name="contract_no"/><field name="contract_code"/><field name="contract_amount"/></group>
+                    </group>
+                    <field name="line_ids" invisible="certificate_type != 'advance'">
+                        <list editable="bottom"><field name="sequence" widget="handle"/><field name="is_advance_line" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="item_no"/><field name="description"/><field name="uom"/><field name="quantity"/><field name="unit_price"/><field name="amount" readonly="1"/></list>
+                    </field>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_pull_executed_boq" type="object" string="Pull Executed BOQ" class="oe_stat_button" icon="fa-refresh" invisible="certificate_type != 'interim' or not project_id or state != 'draft'"/>
+                    </div>
+                    <notebook invisible="certificate_type != 'interim'">
+                        <page string="Execution">
+                            <field name="execution_line_ids" readonly="1">
+                                <list create="0" delete="0"><field name="currency_id" column_invisible="1"/><field name="item_no"/><field name="description"/><field name="uom"/><field name="previous_executed_quantity"/><field name="executed_quantity"/><field name="current_quantity"/><field name="unit_rate"/><field name="previous_executed_amount"/><field name="executed_amount"/><field name="current_amount"/></list>
+                            </field>
+                            <group><group><field name="contract_base_amount"/><field name="executed_to_date"/><field name="previous_executed_amount"/><field name="current_executed_amount"/><field name="vat_percent"/></group><group><field name="rebate_percent"/><field name="rebate_amount"/></group></group>
+                        </page>
+                        <page string="Deductions">
+                            <group><group><field name="previous_payment_amount"/><field name="retention_percent"/><field name="retention_this_certificate"/><field name="retention_previous_amount"/><field name="retention_amount"/><field name="vat_7_5_enabled"/><field name="vat_7_5_amount"/><field name="vat_7_5_cumulative_amount"/></group><group><field name="advance_taken"/><field name="advance_recovery_percent"/><field name="advance_repayment_this_certificate"/><field name="advance_repayment_amount"/><field name="penalty_amount"/><field name="other_deduction"/><field name="net_payable_excl_vat"/></group></group>
+                        </page>
+                        <page string="VAT and WHT">
+                            <group><group><field name="vat_on_work_executed"/><field name="vat_collected_advance"/><field name="vat_collected_previous_certificates"/><field name="vat_deduction_amount"/><field name="vat_payable_this_payment"/></group><group><field name="wht_percent"/><field name="wht_amount"/><field name="net_cash_payable"/><field name="amount_in_words"/></group></group>
+                        </page>
+                        <page string="Previous Certificates">
+                            <group><group><field name="previous_executed_amount"/><field name="previous_payment_amount"/></group></group>
+                            <field name="previous_certificate_ids" readonly="1"><list><field name="name"/><field name="date"/><field name="executed_to_date"/><field name="net_payable_excl_vat"/><field name="vat_payable_this_payment"/><field name="net_cash_payable"/></list></field>
+                        </page>
+                    </notebook>
+                    <group invisible="certificate_type != 'advance'"><group><field name="contract_base_amount"/><field name="advance_type"/><field name="advance_percent" invisible="advance_type != 'percentage'"/><field name="advance_fixed_amount" invisible="advance_type != 'fixed'"/><field name="advance_amount" readonly="1"/><field name="vat_percent"/><field name="amount_untaxed" readonly="1"/><field name="vat_amount" readonly="1"/><field name="amount_total" readonly="1"/><field name="amount_in_words" readonly="1"/></group></group>
+                    <group string="Payment Details"><group><field name="remarks"/><field name="payable_to"/><field name="bank_journal_id" options="{'no_create': True}"/><field name="account_no"/><field name="branch"/><field name="city"/></group><group><field name="prepared_by" readonly="1"/><field name="checked_by" readonly="1"/><field name="approved_by" readonly="1"/><field name="approved_role" readonly="1"/></group></group>
+                    <field name="can_prepare" invisible="1"/><field name="can_check" invisible="1"/><field name="can_approve" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_project_payment_certificate" model="ir.actions.act_window">
+        <field name="name">Payment Certificates</field><field name="res_model">project.payment.certificate</field><field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_project_payment_certificate" name="Payment Certificates" parent="menu_project_boq_root" action="action_project_payment_certificate" sequence="50"/>
+</odoo>

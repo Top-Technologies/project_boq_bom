@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="access_project_boq_summary_project_user" model="ir.model.access">
+        <field name="name">project.boq.summary project user</field>
+        <field name="model_id" ref="model_project_boq_summary"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_tender_boq_project_user" model="ir.model.access">
+        <field name="name">project.tender.boq project user</field>
+        <field name="model_id" ref="model_project_tender_boq"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_bom_project_user" model="ir.model.access">
+        <field name="name">project.boq.bom project user</field>
+        <field name="model_id" ref="model_project_boq_bom"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_bom_line_project_user" model="ir.model.access">
+        <field name="name">project.boq.bom.line project user</field>
+        <field name="model_id" ref="model_project_boq_bom_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_import_project_user" model="ir.model.access">
+        <field name="name">project.boq.import project user</field>
+        <field name="model_id" ref="model_project_boq_import"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_export_project_user" model="ir.model.access">
+        <field name="name">project.boq.export project user</field>
+        <field name="model_id" ref="model_project_boq_export"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_design_project_user" model="ir.model.access">
+        <field name="name">project.boq.design project user</field>
+        <field name="model_id" ref="model_project_boq_design"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_boq_design_line_project_user" model="ir.model.access">
+        <field name="name">project.boq.design.line project user</field>
+        <field name="model_id" ref="model_project_boq_design_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_payment_certificate_project_user" model="ir.model.access">
+        <field name="name">project.payment.certificate project user</field>
+        <field name="model_id" ref="model_project_payment_certificate"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_payment_certificate_line_project_user" model="ir.model.access">
+        <field name="name">project.payment.certificate.line project user</field>
+        <field name="model_id" ref="model_project_payment_certificate_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_payment_certificate_execution_line_project_user" model="ir.model.access">
+        <field name="name">project.payment.certificate.execution.line project user</field>
+        <field name="model_id" ref="model_project_payment_certificate_execution_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_performance_bond_request_project_user" model="ir.model.access">
+        <field name="name">project.performance.bond.request project user</field>
+        <field name="model_id" ref="model_project_performance_bond_request"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_performance_bond_request_settings_admin" model="ir.model.access">
+        <field name="name">project.performance.bond.request Settings administrator</field>
+        <field name="model_id" ref="model_project_performance_bond_request"/>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_takeoff_sheet_project_user" model="ir.model.access">
+        <field name="name">project.takeoff.sheet project user</field>
+        <field name="model_id" ref="model_project_takeoff_sheet"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_takeoff_sheet_line_project_user" model="ir.model.access">
+        <field name="name">project.takeoff.sheet.line project user</field>
+        <field name="model_id" ref="model_project_takeoff_sheet_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_takeoff_sheet_settings_admin" model="ir.model.access">
+        <field name="name">project.takeoff.sheet Settings administrator</field>
+        <field name="model_id" ref="model_project_takeoff_sheet"/>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_takeoff_sheet_line_settings_admin" model="ir.model.access">
+        <field name="name">project.takeoff.sheet.line Settings administrator</field>
+        <field name="model_id" ref="model_project_takeoff_sheet_line"/>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_incentive_project_user" model="ir.model.access">
+        <field name="name">project.incentive project user</field>
+        <field name="model_id" ref="model_project_incentive"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_incentive_line_project_user" model="ir.model.access">
+        <field name="name">project.incentive.line project user</field>
+        <field name="model_id" ref="model_project_incentive_line"/>
+        <field name="group_id" ref="project.group_project_user"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_incentive_settings_admin" model="ir.model.access">
+        <field name="name">project.incentive Settings administrator</field>
+        <field name="model_id" ref="model_project_incentive"/>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+    <record id="access_project_incentive_line_settings_admin" model="ir.model.access">
+        <field name="name">project.incentive.line Settings administrator</field>
+        <field name="model_id" ref="model_project_incentive_line"/>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+</odoo>

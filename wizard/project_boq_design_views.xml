@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_boq_design_form" model="ir.ui.view">
+        <field name="name">project.boq.design.form</field>
+        <field name="model">project.boq.design</field>
+        <field name="arch" type="xml">
+            <form string="Design BOQ / Summary">
+                <field name="mode" invisible="1"/>
+                <field name="project_id" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="mode != 'boq_to_summary'">
+                    Only the BOQ was received. The bills are built from the BOQ item numbers
+                    (e.g. items 2.1, 2.2 and 2.3 go to Bill 2). Existing bills with the same
+                    Bill No are reused, missing ones are created as "BILL n". You can rename
+                    them afterwards.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="mode != 'summary_to_boq'">
+                    Only the Summary was received. Choose how many BOQ items to start with in each
+                    bill. They are numbered 1.1, 1.2 ... and you then edit the description,
+                    unit, quantity and rate in the BOQ list.
+                </div>
+                <group invisible="mode != 'boq_to_summary'">
+                    <group>
+                        <field name="boq_count"/>
+                        <field name="unassigned_count"/>
+                    </group>
+                    <group>
+                        <field name="regroup_all"/>
+                    </group>
+                </group>
+                <group invisible="mode != 'summary_to_boq'">
+                    <field name="use_summary_name"/>
+                    <field name="carry_amount"/>
+                </group>
+                <field name="line_ids" invisible="mode != 'summary_to_boq'">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="sequence" column_invisible="1"/>
+                        <field name="summary_id" readonly="1" column_invisible="1"/>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="existing_count"/>
+                        <field name="items_to_create"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" class="btn-primary"
+                            string="Generate Summary" invisible="mode != 'boq_to_summary'"/>
+                    <button name="action_confirm" type="object" class="btn-primary"
+                            string="Design BOQ" invisible="mode != 'summary_to_boq'"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

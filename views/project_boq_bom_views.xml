@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Project integration -->
+    <record id="view_project_project_form_boq" model="ir.ui.view">
+        <field name="name">project.project.form.boq</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_approve_wbs_baseline" type="object" string="Approve WBS"
+                        class="btn-primary" invisible="not wbs_can_approve"/>
+                <button name="action_authorize_wbs_baseline" type="object" string="Authorize WBS"
+                        class="btn-primary" invisible="not wbs_can_authorize"/>
+                <button name="action_create_takeoff_sheet" type="object" string="New Take-off Sheet"
+                        class="btn-secondary" invisible="is_template or not tender_boq_count"/>
+                <button name="action_submit_task" type="object" string="Submit Tasks"
+                        class="btn-primary" invisible="wbs_baseline_state in ['odm_review', 'dm_authorization']"/>
+                <button name="action_import_boq_excel" type="object"
+                        string="Import BOQ Excel" class="btn-secondary"
+                        invisible="is_template"/>
+                <button name="action_generate_summary_from_boq" type="object"
+                        string="Generate Summary from BOQ" class="btn-secondary"
+                        invisible="is_template or not tender_boq_count"/>
+                <button name="action_design_boq_from_summary" type="object"
+                        string="Design BOQ from Summary" class="btn-secondary"
+                        invisible="is_template or not boq_summary_count"/>
+                <button name="action_export_boq_excel" type="object"
+                        string="Export BOQ Excel" class="btn-primary"
+                        invisible="is_template"/>
+            </xpath>
+            <xpath expr="//page[@name='description']" position="after">
+                <page name="project_contract" string="Contract">
+                    <group>
+                        <group string="Contract Sum">
+                            <field name="contract_no"/>
+                            <field name="contract_code"/>
+                            <field name="contract_amount_main"/>
+                            <field name="contract_amount_supplementary"/>
+                            <field name="contract_sum"/>
+                            <field name="contract_vat_amount"/>
+                            <field name="contract_total_incl_vat"/>
+                        </group>
+                        <group string="Rates">
+                            <field name="contract_vat_tax_id" options="{'no_create': True}"/>
+                            <label for="contract_rebate_percent"/>
+                            <div class="o_row">
+                                <field name="contract_rebate_percent" nolabel="1"/>
+                                <span>%</span>
+                            </div>
+                            <label for="contract_retention_percent"/>
+                            <div class="o_row">
+                                <field name="contract_retention_percent" nolabel="1"/>
+                                <span>%</span>
+                            </div>
+                            <field name="contract_advance_type"/>
+                            <label for="contract_advance_percent" invisible="contract_advance_type != 'percentage'"/>
+                            <div class="o_row" invisible="contract_advance_type != 'percentage'">
+                                <field name="contract_advance_percent" nolabel="1"/>
+                                <span>%</span>
+                            </div>
+                            <field name="contract_advance_fixed_amount" invisible="contract_advance_type != 'fixed'"/>
+                            <field name="contract_advance_amount" readonly="1"/>
+                            <field name="contract_advance_recovery_percent"/>
+                            <label for="contract_wht_percent"/>
+                            <div class="o_row">
+                                <field name="contract_wht_percent" nolabel="1"/>
+                                <span>%</span>
+                            </div>
+                            <label for="contract_performance_bond_percent"/>
+                            <div class="o_row">
+                                <field name="contract_performance_bond_percent" nolabel="1"/>
+                                <span>%</span>
+                            </div>
+                        </group>
+                    </group>
+                </page>
+                <page name="boq_summary_sheet" string="Summary Sheet">
+                    <field name="boq_summary_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="tender_amount_foreign"/>
+                            <field name="tender_amount_etb"/>
+                            <field name="contract_amount_foreign" readonly="1"/>
+                            <field name="contract_amount_etb" readonly="1"/>
+                            <field name="executed_amount_foreign" readonly="1"/>
+                            <field name="executed_amount_etb" readonly="1"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_boq" string="BOQ">
+                    <field name="tender_boq_ids">
+                        <list editable="bottom">
+                            <field name="item_no"/>
+                            <field name="summary_id"/>
+                            <field name="name"/>
+                            <field name="uom"/>
+                            <field name="quantity"/>
+                            <field name="unit_rate_foreign"/>
+                            <field name="contract_amount_foreign"/>
+                            <field name="unit_rate_etb" readonly="1"/>
+                            <field name="contract_amount_etb" readonly="1"/>
+                            <field name="executed_quantity"/>
+                            <field name="executed_amount_etb"/>
+                            <field name="executed_amount_foreign"/>
+                            <button name="action_open_bom" type="object"
+                                    string="Open BOM" class="btn-link"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_boq_bom" string="BOM">
+                    <field name="boq_bom_ids">
+                        <list>
+                            <field name="boq_id"/>
+                            <field name="name"/>
+                            <field name="total_amount_foreign"/>
+                            <field name="total_amount_etb"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_advance_summary" string="Advance Paid &amp; Repayment">
+                    <group>
+                        <group string="Advance Summary">
+                            <field name="contract_advance_amount" string="Contract Advance Amount" readonly="1"/>
+                            <field name="advance_paid_amount"/>
+                            <field name="advance_repaid_amount"/>
+                            <field name="advance_balance_amount"/>
+                            <field name="contract_advance_recovery_percent"/>
+                        </group>
+                    </group>
+                    <field name="payment_certificate_ids" domain="[('certificate_type', '=', 'advance')]" readonly="1">
+                        <list create="0" delete="0">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="amount_untaxed"/>
+                            <field name="amount_total"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_payment_certificates" string="Payment Certificates">
+                    <field name="payment_certificate_ids" readonly="1">
+                        <list create="0" delete="0">
+                            <field name="name"/>
+                            <field name="certificate_type"/>
+                            <field name="date"/>
+                            <field name="reference"/>
+                            <field name="amount_total"/>
+                            <field name="advance_repayment_this_certificate"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_takeoff_sheets" string="Take-off Sheets">
+                    <field name="takeoff_sheet_ids" readonly="1">
+                        <list create="0" edit="0" delete="0" open_form_view="1">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="prepared_by"/>
+                            <field name="submitted_by"/>
+                            <field name="approved_by"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_create_ipc" string="Create IPC">
+                    <div class="text-center p-4">
+                        <h3>Create an Interim Payment Certificate</h3>
+                        <p>Select this action to start an IPC for the current project.</p>
+                        <button name="action_create_ipc" type="object" string="Create IPC"
+                                class="btn-primary" icon="fa-file-text-o"/>
+                    </div>
+                </page>
+                <page name="project_performance_bond" string="Performance Bond">
+                    <group>
+                        <group string="Current Guarantee Details">
+                            <field name="performance_bond_type"/>
+                            <field name="performance_bond_bank_id"/>
+                            <field name="performance_bond_amount"/>
+                            <field name="performance_bond_issue_date"/>
+                            <field name="performance_bond_expiry_date"/>
+                        </group>
+                        <group string="Request Settings">
+                            <field name="contract_performance_bond_percent"/>
+                            <button name="action_create_performance_bond_request" type="object"
+                                    string="Create Performance Bond Request" class="btn-primary"
+                                    icon="fa-shield"/>
+                        </group>
+                    </group>
+                    <field name="performance_bond_request_ids" readonly="1">
+                        <list create="0" delete="0">
+                            <field name="name"/>
+                            <field name="request_date"/>
+                            <field name="guarantee_type"/>
+                            <field name="bank_id"/>
+                            <field name="bond_percent"/>
+                            <field name="amount"/>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="state" widget="badge"/>
+                            <field name="authorized_role"/>
+                        </list>
+                    </field>
+                </page>
+                <page name="project_wbs_baseline" string="WBS Baseline">
+                    <group>
+                        <group string="Project WBS Approval">
+                            <field name="wbs_can_approve" invisible="1"/>
+                            <field name="wbs_can_authorize" invisible="1"/>
+                            <field name="wbs_baseline_state" widget="badge"/>
+                            <field name="wbs_odm_approved_by"/>
+                            <field name="wbs_dm_authorized_by"/>
+                        </group>
+                        <group string="Approval Flow">
+                            <div class="text-muted">Submit all active, unauthorized project tasks together. The assigned ODM can approve once, then the DM can authorize the complete submitted task set. Settings administrators can use either approval button.</div>
+                        </group>
+                    </group>
+                    <field name="wbs_baseline_task_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="name"/>
+                            <field name="boq_id"/>
+                            <field name="planned_start_date"/>
+                            <field name="planned_end_date"/>
+                            <field name="wbs_baseline_state" widget="badge"/>
+                            <field name="wbs_odm_approved_by"/>
+                            <field name="wbs_dm_authorized_by"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Summary -->
+    <record id="view_project_boq_summary_list" model="ir.ui.view">
+        <field name="name">project.boq.summary.list</field>
+        <field name="model">project.boq.summary</field>
+        <field name="arch" type="xml">
+            <list string="BOQ Summaries">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="tender_amount_foreign"/>
+                <field name="boq_count"/>
+                <field name="contract_amount_etb"/>
+                <field name="executed_amount_foreign" readonly="1"/>
+                <field name="executed_amount_etb" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_project_boq_summary_form" model="ir.ui.view">
+        <field name="name">project.boq.summary.form</field>
+        <field name="model">project.boq.summary</field>
+        <field name="arch" type="xml">
+            <form string="BOQ Summary">
+                <header>
+                    <button name="action_design_boq" type="object" class="oe_highlight"
+                            string="Design BOQ Items" invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="tender_amount_foreign"/>
+                            <field name="tender_amount_etb"/>
+                            <field name="contract_amount_foreign"/>
+                            <field name="contract_amount_etb"/>
+                            <field name="executed_amount_foreign"/>
+                            <field name="executed_amount_etb"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tender BOQ Items">
+                            <field name="boq_ids">
+                                <list editable="bottom">
+                                    <field name="item_no"/>
+                                    <field name="name"/>
+                                    <field name="uom"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_rate_etb" readonly="1"/>
+                                    <field name="contract_amount_etb" readonly="1"/>
+                                    <field name="executed_quantity"/>
+                                    <field name="executed_amount_etb"/>
+                                    <field name="executed_amount_foreign"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tender BOQ -->
+    <record id="view_project_tender_boq_list" model="ir.ui.view">
+        <field name="name">project.tender.boq.list</field>
+        <field name="model">project.tender.boq</field>
+        <field name="arch" type="xml">
+            <list string="Tender BOQ" editable="bottom">
+                <field name="project_id" optional="show"/>
+                <field name="item_no"/>
+                <field name="name"/>
+                <field name="summary_id"/>
+                <field name="uom"/>
+                <field name="quantity"/>
+                <field name="unit_rate_foreign"/>
+                <field name="contract_amount_foreign"/>
+                <field name="unit_rate_etb" readonly="1"/>
+                <field name="contract_amount_etb" readonly="1"/>
+                <field name="executed_quantity"/>
+                <field name="executed_amount_etb"/>
+                <field name="executed_amount_foreign"/>
+                <field name="build_up_amount_etb" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_project_tender_boq_search" model="ir.ui.view">
+        <field name="name">project.tender.boq.search</field>
+        <field name="model">project.tender.boq</field>
+        <field name="arch" type="xml">
+            <search string="Tender BOQ">
+                <field name="item_no"/>
+                <field name="name"/>
+                <field name="summary_id"/>
+                <field name="project_id"/>
+                <filter name="no_summary" string="No Summary" domain="[('summary_id', '=', False)]"/>
+                <group>
+                    <filter name="group_summary" string="Summary / Bill" context="{'group_by': 'summary_id'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_project_tender_boq_form" model="ir.ui.view">
+        <field name="name">project.tender.boq.form</field>
+        <field name="model">project.tender.boq</field>
+        <field name="arch" type="xml">
+            <form string="Tender BOQ Item">
+                <header>
+                    <button name="action_open_bom" type="object" string="Open BOM / Cost Build-Up"
+                            class="oe_highlight" invisible="not id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="summary_id"/>
+                            <field name="item_no"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="uom"/>
+                            <field name="quantity"/>
+                            <field name="unit_rate_foreign"/>
+                            <field name="contract_amount_foreign"/>
+                            <field name="unit_rate_etb" readonly="1"/>
+                            <field name="contract_amount_etb" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Executed">
+                        <field name="executed_uom"/>
+                        <field name="executed_quantity"/>
+                        <field name="executed_unit_rate_foreign"/>
+                        <field name="executed_amount_foreign"/>
+                        <field name="executed_unit_rate_etb"/>
+                        <field name="executed_amount_etb"/>
+                    </group>
+                    <group string="Cost Build-Up">
+                        <field name="bom_id" readonly="1"/>
+                        <field name="build_up_amount_foreign" readonly="1"/>
+                        <field name="build_up_amount_etb" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- BOM -->
+    <record id="view_project_boq_bom_list" model="ir.ui.view">
+        <field name="name">project.boq.bom.list</field>
+        <field name="model">project.boq.bom</field>
+        <field name="arch" type="xml">
+            <list string="BOQ BOM Cost Build-Up">
+                <field name="project_id"/>
+                <field name="boq_id"/>
+                <field name="name"/>
+                <field name="total_amount_foreign"/>
+                <field name="total_amount_etb"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_project_boq_bom_form" model="ir.ui.view">
+        <field name="name">project.boq.bom.form</field>
+        <field name="model">project.boq.bom</field>
+        <field name="arch" type="xml">
+            <form string="BOQ BOM / Cost Build-Up">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <field name="project_id"/>
+                        <field name="boq_id"/>
+                        <field name="total_amount_foreign" readonly="1"/>
+                        <field name="total_amount_etb" readonly="1"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="cost_type"/>
+                            <field name="product_id" invisible="cost_type != 'product'"/>
+                            <field name="name"/>
+                            <field name="uom_id"/>
+                            <field name="quantity"/>
+                            <field name="unit_cost_foreign"/>
+                            <field name="total_amount_foreign"/>
+                            <field name="unit_cost_etb"/>
+                            <field name="total_amount_etb"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_project_boq_summary" model="ir.actions.act_window">
+        <field name="name">BOQ Summaries</field>
+        <field name="res_model">project.boq.summary</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_project_tender_boq" model="ir.actions.act_window">
+        <field name="name">Tender BOQ</field>
+        <field name="res_model">project.tender.boq</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_project_boq_bom" model="ir.actions.act_window">
+        <field name="name">BOQ BOM / Cost Build-Up</field>
+        <field name="res_model">project.boq.bom</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menus under Project -->
+    <menuitem id="menu_project_boq_root" name="BOQ and BOM"
+              parent="project.menu_main_pm" sequence="30"
+              groups="project.group_project_user"/>
+    <menuitem id="menu_project_boq_summary" name="BOQ Summaries"
+              parent="menu_project_boq_root" action="action_project_boq_summary"
+              sequence="10"/>
+    <menuitem id="menu_project_tender_boq" name="Tender BOQ"
+              parent="menu_project_boq_root" action="action_project_tender_boq"
+              sequence="20"/>
+    <menuitem id="menu_project_boq_bom" name="BOM / Cost Build-Up"
+              parent="menu_project_boq_root" action="action_project_boq_bom"
+              sequence="30"/>
+    <menuitem id="menu_project_boq_import" name="Import BOQ Excel"
+              parent="menu_project_boq_root" action="action_project_boq_import"
+              sequence="40"/>
+</odoo>

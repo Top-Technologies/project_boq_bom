@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_boq_import_form" model="ir.ui.view">
+        <field name="name">project.boq.import.form</field>
+        <field name="model">project.boq.import</field>
+        <field name="arch" type="xml">
+            <form string="Import BOQ Excel">
+                <div class="alert alert-info" role="alert">
+                    The workbook may contain only the <b>Summary of Bills</b> sheet, only the
+                    <b>Tender BOQ</b> sheet, or both (plus the BOM sheet). Whatever is missing
+                    can be created later from the project with the
+                    <i>Generate Summary from BOQ</i> and <i>Design BOQ from Summary</i> buttons.
+                </div>
+                <group>
+                    <field name="project_id"/>
+                    <field name="excel_file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_project_boq_import" model="ir.actions.act_window">
+        <field name="name">Import BOQ Excel</field>
+        <field name="res_model">project.boq.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

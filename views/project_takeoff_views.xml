@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_takeoff_sheet_list" model="ir.ui.view">
+        <field name="name">project.takeoff.sheet.list</field>
+        <field name="model">project.takeoff.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Take-off Sheets" default_order="date desc, id desc">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="date"/>
+                <field name="prepared_by"/>
+                <field name="approved_by"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_project_takeoff_sheet_form" model="ir.ui.view">
+        <field name="name">project.takeoff.sheet.form</field>
+        <field name="model">project.takeoff.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Take-off Sheet">
+                <header>
+                    <field name="can_approve" invisible="1"/>
+                    <button name="action_submit" type="object" string="Submit to DM Approval"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve Take-off"
+                            class="btn-primary" invisible="not can_approve"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            class="btn-secondary" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="project_id" readonly="1"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="prepared_by"/>
+                            <field name="submitted_by" invisible="not submitted_by"/>
+                        </group>
+                        <group string="DM Approval">
+                            <field name="approved_by"/>
+                            <field name="approved_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Take-off Sheet">
+                            <div class="text-muted mb-2">
+                                BOQ lines are copied when the sheet is created. Enter work completed in this period. DM approval adds the current execution to the project BOQ; the Summary and IPC then read the updated BOQ amounts.
+                            </div>
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="boq_id" readonly="1" force_save="1"
+                                           options="{'no_open': True}"/>
+                                    <field name="item_no"/>
+                                    <field name="description"/>
+                                    <field name="uom"/>
+                                    <field name="contract_quantity" optional="hide"/>
+                                    <field name="unit_rate_etb" optional="hide"/>
+                                    <field name="contract_amount_etb" optional="hide"/>
+                                    <field name="previous_executed_quantity" optional="hide"/>
+                                    <field name="current_executed_quantity"/>
+                                    <field name="to_date_executed_quantity"/>
+                                    <field name="previous_executed_amount_etb" optional="hide"/>
+                                    <field name="current_executed_amount_etb"/>
+                                    <field name="to_date_executed_amount_etb"/>
+                                    <field name="unit_rate_foreign" optional="hide"/>
+                                    <field name="contract_amount_foreign" optional="hide"/>
+                                    <field name="previous_executed_amount_foreign" optional="hide"/>
+                                    <field name="current_executed_amount_foreign" optional="hide"/>
+                                    <field name="to_date_executed_amount_foreign" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

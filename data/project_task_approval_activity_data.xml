@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_activity_type_wbs_odm_approval" model="mail.activity.type">
+        <field name="name">Project WBS ODM Approval</field>
+        <field name="summary">Approve project WBS baseline</field>
+        <field name="sequence">5</field>
+        <field name="icon">checklist</field>
+        <field name="res_model">project.project</field>
+    </record>
+    <record id="mail_activity_type_wbs_dm_authorization" model="mail.activity.type">
+        <field name="name">Project WBS DM Authorization</field>
+        <field name="summary">Authorize project WBS baseline</field>
+        <field name="sequence">6</field>
+        <field name="icon">check</field>
+        <field name="res_model">project.project</field>
+    </record>
+    <record id="mail_activity_type_takeoff_dm_approval" model="mail.activity.type">
+        <field name="name">Project Take-off DM Approval</field>
+        <field name="summary">Approve take-off sheet</field>
+        <field name="sequence">7</field>
+        <field name="icon">checklist</field>
+        <field name="res_model">project.takeoff.sheet</field>
+    </record>
+</odoo>
